@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IP Changer Proxy</title>
+  <style>
+    body {
+      width: 240px;
+      margin: 0;
+      padding: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    h1 {
+      font-size: 14px;
+      margin: 0 0 4px 0;
+    }
+    .sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+    .status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 10px;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .status.on {
+      background: #143322;
+      color: #22c55e;
+    }
+    select {
+      width: 100%;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: #16a34a;
+    }
+    button.on {
+      background: #dc2626;
+    }
+    .hint {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <h1>IP Changer Proxy</h1>
+  <div class="sub">Regular Chrome → Tor</div>
+  <div id="status" class="status">OFF — Direct Connection</div>
+  <select id="mode">
+    <option value="socks5">SOCKS5 (127.0.0.1:9050) — Best</option>
+    <option value="http">HTTP Bridge (127.0.0.1:8118)</option>
+  </select>
+  <button id="toggle">ENABLE TOR PROXY</button>
+  <div class="hint">
+    Pastikan app <b>IP Changer</b> sudah <b>CONNECT (TOR)</b> dulu, lalu tekan Ctrl+F5 di tab kamu.
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[package]
+name = "ip-changer"
+version = "3.0.0"
+description = "IP Changer — Modern Dark Skeuomorphic Tor Desktop App"
+edition = "2021"
+
+[lib]
+name = "ip_changer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

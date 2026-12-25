@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP Changer</title>
+  <script>
+    // Runs before first paint so the window never flashes the wrong theme.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (_e) {}
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      if (window.__TAURI__) document.documentElement.classList.add("native");
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1" /></symbol>
+      <symbol id="i-rotate" viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 0 1-9.6 3.7M2.5 8a5.5 5.5 0 0 1 9.6-3.7" /><path d="M12.4 1.8v2.7H9.7M3.6 14.2v-2.7h2.7" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" /></symbol>
+      <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5l3 3" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 16 16"><path d="M8 14s4.75-4.1 4.75-7.5a4.75 4.75 0 0 0-9.5 0C3.25 9.9 8 14 8 14z" /><circle cx="8" cy="6.5" r="1.6" /></symbol>
+      <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.500L8 2.750l5.5 4.750M4 6.500v6.750h8V6.5" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 12V4.500A1.5 1.5 0 0 1 3.5 3h2.600l1.6 1.750h4.800A1.5 1.5 0 0 1 14 6.250V12a1.5 1.5 0 0 1-1.5 1.500h-9A1.5 1.5 0 0 1 2 12z" /></symbol>
+      <symbol id="i-unplug" viewBox="0 0 16 16"><path d="M5.5 2.500v3M10.5 2.500v3M3.75 5.500h8.500v2a4.25 4.25 0 0 1-8.5 0zM8 11.750v2.25" /></symbol>
+      <symbol id="i-browser" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10.5" rx="2" /><path d="M2 6.500h12M4.5 4.750h.01M6.5 4.750h.01" /></symbol>
+    </defs>
+  </svg>
+
+  <div class="shell" id="shell" data-mode="loading">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 14C7 14 6.5 6 10 6s3 8 7 8" />
+          <circle cx="3" cy="14" r="2" /><circle cx="10" cy="6" r="2" /><circle cx="17" cy="14" r="2" />
+        </svg>
+        <span data-tauri-drag-region>IP Changer</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn" id="themeBtn" aria-label="Switch theme" data-tip="Switch theme">
+          <svg class="theme-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <mask id="moon"><rect width="16" height="16" fill="#fff" /><circle class="moon-cut" cx="11" cy="5" r="4" fill="#000" /></mask>
+            <circle class="sun-core" cx="8" cy="8" r="3" mask="url(#moon)" />
+            <g class="sun-rays"><path d="M8 1.500v1.250M8 13.250v1.250M1.5 8h1.250M13.25 8h1.250M3.4 3.400l.9.9M11.7 11.700l.9.9M3.4 12.600l.9-.9M11.7 4.300l.9-.9" /></g>
+          </svg>
+        </button>
+        <button class="win-btn win-min native-only" id="winMinBtn" aria-label="Minimize" data-tip="Minimize">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" /></svg>
+        </button>
+        <button class="win-btn win-close native-only" id="winCloseBtn" aria-label="Close. Keeps running in the background" data-tip="Close, keeps running">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.500l7 7M11.5 4.500l-7 7" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="hero" aria-label="Connection">
+        <div class="status rise" style="--i:0" role="status" aria-live="polite">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <div class="status-copy">
+            <h1 class="swap" id="statusTitle"></h1>
+            <p class="swap" id="statusSub"></p>
+          </div>
+        </div>
+
+        <div class="ip-block rise" style="--i:1">
+          <button class="ip" id="ipBtn" aria-label="Copy IP address" disabled>
+            <span class="ip-text" id="ipText"></span>
+            <span class="ip-copy" aria-hidden="true">
+              <svg class="ico ico-copy"><use href="#i-copy" /></svg>
+              <svg class="ico ico-check"><use href="#i-check" /></svg>
+            </span>
+          </button>
+          <dl class="facts">
+            <div><dt>Location</dt><dd class="swap" id="factLocation"></dd></div>
+            <div><dt>Provider</dt><dd class="swap" id="factIsp"></dd></div>
+            <div><dt>Time zone</dt><dd class="swap" id="factTz"></dd></div>
+          </dl>
+        </div>
+
+        <div class="route-wrap rise" style="--i:2">
+          <svg class="route" id="route" viewBox="0 0 580 150" role="img" aria-label="Connection route"></svg>
+        </div>
+
+        <div class="actions rise" style="--i:3">
+          <button class="btn" id="mainBtn" disabled>
+            <span class="btn-fill" id="mainFill" aria-hidden="true"></span>
+            <span class="swap" id="mainLabel"></span>
+          </button>
+          <button class="btn" id="rotateBtn" disabled>
+            <svg class="ico" id="rotateIco" aria-hidden="true"><use href="#i-rotate" /></svg>
+            <span class="swap" id="rotateLabel"></span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Settings">
+        <div class="field rise" style="--i:2">
+          <span class="field-label" id="countryLbl">Exit country</span>
+          <div class="select" id="select">
+            <button class="select-trigger" id="selectTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="countryLbl selectValue" disabled>
+              <span class="swap" id="selectValue"></span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </button>
+            <div class="select-pop" id="selectPop" inert>
+              <label class="select-search">
+                <svg class="ico" aria-hidden="true"><use href="#i-search" /></svg>
+                <input id="selectInput" type="text" placeholder="Search countries" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search countries" aria-controls="selectList" aria-expanded="true" />
+              </label>
+              <div class="select-list" id="selectList" role="listbox" aria-labelledby="countryLbl"></div>
+              <p class="select-empty" id="selectEmpty" hidden>No country matches that.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="group rise" style="--i:3">
+          <div class="row">
+            <div class="row-copy">
+              <span id="proxyLbl">System proxy</span>
+              <small>Route all Windows apps through Tor</small>
+            </div>
+            <button class="switch" id="proxySwitch" role="switch" aria-checked="true" aria-labelledby="proxyLbl" disabled><i></i></button>
+          </div>
+          <div class="row">
+            <div class="row-copy">
+              <span id="autoLbl">Auto-rotate</span>
+              <small>Get a new IP on a timer</small>
+            </div>
+            <button class="switch" id="autoSwitch" role="switch" aria-checked="false" aria-labelledby="autoLbl" disabled><i></i></button>
+          </div>
+          <div class="reveal" id="autoReveal" inert>
+            <div class="reveal-in">
+              <div class="seg" id="seg" role="radiogroup" aria-label="Rotate every">
+                <i class="seg-thumb" aria-hidden="true"></i>
+                <button role="radio" data-min="5">5 min</button>
+                <button role="radio" data-min="15">15 min</button>
+                <button role="radio" data-min="30">30 min</button>
+                <button role="radio" data-min="60">1 hr</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tools rise" style="--i:4" id="tools">
+          <button class="tool" data-tool="check"><span class="tool-ico"><svg class="ico"><use href="#i-pin" /></svg><i class="spin"></i><svg class="ico done"><use href="#i-check" /></svg></span><span>Check IP again</span></button>
+          <button class="tool" data-tool="home"><span class="tool-ico"><svg class="ico"><use href="#i-home" /></svg><i class="spin"></i><svg class="ico done"><use href="#i-check" /></svg></span><span>Save as home IP</span><small id="homeHint"></small></button>
+          <button class="tool" data-tool="ext"><span class="tool-ico"><svg class="ico"><use href="#i-folder" /></svg><i class="spin"></i><svg class="ico done"><use href="#i-check" /></svg></span><span>Open extension folder</span></button>
+          <button class="tool" data-tool="proxy"><span class="tool-ico"><svg class="ico"><use href="#i-unplug" /></svg><i class="spin"></i><svg class="ico done"><use href="#i-check" /></svg></span><span>Reset Windows proxy</span></button>
+          <button class="tool" data-tool="chrome"><span class="tool-ico"><svg class="ico"><use href="#i-browser" /></svg><i class="spin"></i><svg class="ico done"><use href="#i-check" /></svg></span><span>Restart Chrome</span></button>
+        </div>
+      </aside>
+    </main>
+
+    <div class="scrim" id="scrim"></div>
+
+    <div class="drawer-clip">
+      <section class="drawer" id="drawer" aria-label="Activity log" inert>
+        <div class="log" id="log" tabindex="0"></div>
+      </section>
+    </div>
+
+    <button class="footer" id="drawerBtn" aria-expanded="false" aria-controls="drawer">
+      <span class="footer-label">Activity</span>
+      <span class="swap footer-last" id="lastLog"></span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-chevron" /></svg>
+    </button>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  </div>
+
+  <dialog class="dialog" id="chromeDialog" aria-labelledby="dlgTitle" aria-describedby="dlgBody">
+    <h2 id="dlgTitle">Restart Chrome?</h2>
+    <p id="dlgBody">Every Chrome window closes right away. Your tabs come back, but anything typed into a page and not saved is lost.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" id="dlgCancel">Cancel</button>
+      <button class="btn btn-solid" id="dlgOk">Restart Chrome</button>
+    </div>
+  </dialog>
+
+  <script src="route.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

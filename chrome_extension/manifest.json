@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "IP Changer — Chrome Tor Proxy",
+  "version": "1.0.0",
+  "description": "Route regular Chrome traffic cleanly through your local IP Changer Tor bridge (127.0.0.1:8118 / SOCKS5 9050).",
+  "permissions": ["proxy", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "IP Changer Proxy"
+  }
+}

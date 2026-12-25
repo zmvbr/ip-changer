@@ -1,0 +1,20 @@
+# Private: home IP, proxy passwords, browser data
+config.json
+browser_profile/
+
+# Downloaded or generated at runtime
+tor_runtime/
+torrc.ipchanger
+__pycache__/
+*.pyc
+
+# Build output
+node_modules/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.exe
+
+# Local only
+backup-ui-*/
+iron-man-evolution/
+.claude/

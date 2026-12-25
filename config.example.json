@@ -1,0 +1,39 @@
+{
+  "tor": {
+    "socks_host": "127.0.0.1",
+    "socks_port": 9050,
+    "control_host": "127.0.0.1",
+    "control_port": 9051,
+    "control_password": ""
+  },
+  "vpn_hook": {
+    "enabled": false,
+    "connect_command": "",
+    "disconnect_command": ""
+  },
+  "active_profile": null,
+  "home_ip": null,
+  "target_country": null,
+  "profiles": [
+    {
+      "name": "us-ny-example",
+      "country": "US",
+      "city": "New York",
+      "type": "http",
+      "host": "127.0.0.1",
+      "port": 8080,
+      "username": "",
+      "password": ""
+    },
+    {
+      "name": "de-fra-example",
+      "country": "DE",
+      "city": "Frankfurt",
+      "type": "socks5",
+      "host": "127.0.0.1",
+      "port": 1080,
+      "username": "",
+      "password": ""
+    }
+  ]
+}
